@@ -1,6 +1,6 @@
 from sqlalchemy import Column,Integer, String, DateTime, Enum
 from app.database import Base  
-from datetime import datetime
+from datetime import datetime,timezone
 from app.schemas import TaskStatus
 
 class Task(Base):
@@ -10,4 +10,4 @@ class Task(Base):
     title = Column(String, nullable = False,index = True)
     description = Column(String)
     status = Column(Enum(TaskStatus), default = TaskStatus.PENDING)
-    created_at = Column(DateTime, default = datetime.now)
+    created_at = Column(DateTime, default = datetime.now(timezone.utc))

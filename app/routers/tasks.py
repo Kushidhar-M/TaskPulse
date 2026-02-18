@@ -8,12 +8,12 @@ from app.models import Task
 router = APIRouter()
 
 @router.get('/',include_in_schema=False)
-@router.get('/home',response_model = list[TaskResponse])
+@router.get('/home',response_model = list[TaskResponse],tags=['tasks'])
 async def tasks(db: Session = Depends(get_db)):
     tasks = db.query(Task).filter(Task.status != TaskStatus.COMPLETED).all()
     return tasks
 
-@router.post('/tasks',response_model = TaskResponse)
+@router.post('/tasks',response_model = TaskResponse,tags=['tasks'])
 async def create_task(task: TaskCreate, db: Session = Depends(get_db)):
    new_task = Task(title = task.title, description = task.description) 
    db.add(new_task)
@@ -21,7 +21,7 @@ async def create_task(task: TaskCreate, db: Session = Depends(get_db)):
    db.refresh(new_task)
    return new_task
 
-@router.post('/tasks/{task_id}/update',response_model=TaskResponse)
+@router.post('/tasks/{task_id}/update',response_model=TaskResponse,tags=['tasks'])
 async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: Session = Depends(get_db)):
     task = db.query(Task).filter(Task.id == task_id).first() 
     if not task:
@@ -32,7 +32,7 @@ async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: 
     db.refresh(task)
     return task
 
-@router.post('/tasks/{task_id}/edit',response_model=TaskResponse)
+@router.post('/tasks/{task_id}/edit',response_model=TaskResponse,tags=['tasks'])
 async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depends(get_db)):
     task = db.query(Task).filter(Task.id == task_id).first()
     if not task:
@@ -45,7 +45,7 @@ async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depen
     db.refresh(task)
     return task
 
-@router.delete('/tasks/{task_id}/delete')
+@router.delete('/tasks/{task_id}/delete',tags=['tasks'])
 async def delete_task(task_id : int, db: Session = Depends(get_db)):
     task = db.query(Task).filter(Task.id == task_id).first()
     if not task:
@@ -55,7 +55,7 @@ async def delete_task(task_id : int, db: Session = Depends(get_db)):
     
     return {'message' : 'Task successfully deleted'}
 
-@router.get('/tasks/archive',response_model=list[TaskResponse])
+@router.get('/tasks/archive',response_model=list[TaskResponse],tags=['tasks'])
 async def archived_tasks(db:Session = Depends(get_db)):
     tasks = db.query(Task).filter(Task.status == TaskStatus.COMPLETED).all()
     return tasks
