@@ -1,4 +1,5 @@
-from sqlalchemy import Column,Integer, String, DateTime, Enum
+from sqlalchemy import Column, ForeignKey,Integer, String, DateTime, Enum
+from sqlalchemy.orm import relationship
 from app.database import Base  
 from datetime import datetime,timezone
 from app.schemas import TaskStatus
@@ -11,3 +12,15 @@ class Task(Base):
     description = Column(String)
     status = Column(Enum(TaskStatus), default = TaskStatus.PENDING)
     created_at = Column(DateTime, default = datetime.now(timezone.utc))
+    user_id = Column(Integer,ForeignKey('users.id'),nullable = False)
+
+    owner = relationship('User', back_populates = 'tasks')
+
+class User(Base):
+    __tablename__ = 'users'
+
+    id = Column(Integer, primary_key = True, index = True)
+    username = Column(String, unique = True, index = True, nullable = False)
+    hashed_password = Column(String, nullable = False)
+
+    tasks = relationship("Task", back_populates="owner",cascade = 'all,delete-orphan')

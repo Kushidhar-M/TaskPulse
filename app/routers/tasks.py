@@ -3,27 +3,33 @@ from sqlalchemy.orm import Session
 
 from app.schemas import TaskCreate,TaskResponse,TaskUpdateStatus,TaskUpdate,TaskStatus
 from app.database import get_db
-from app.models import Task
+from app.models import Task,User
+from app.core.dependencies import get_current_user
 
 router = APIRouter()
 
 @router.get('/',include_in_schema=False)
 @router.get('/home',response_model = list[TaskResponse],tags=['tasks'])
-async def tasks(db: Session = Depends(get_db)):
-    tasks = db.query(Task).filter(Task.status != TaskStatus.COMPLETED).all()
+async def tasks(db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+    tasks = db.query(Task)\
+    .filter(Task.user_id == current_user.id)\
+    .filter(Task.status != TaskStatus.COMPLETED)\
+    .all()
     return tasks
 
 @router.post('/tasks',response_model = TaskResponse,tags=['tasks'])
-async def create_task(task: TaskCreate, db: Session = Depends(get_db)):
-   new_task = Task(title = task.title, description = task.description) 
+async def create_task(task: TaskCreate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+   new_task = Task(title = task.title, description = task.description,user_id = current_user.id)
    db.add(new_task)
    db.commit()
    db.refresh(new_task)
    return new_task
 
 @router.post('/tasks/{task_id}/update',response_model=TaskResponse,tags=['tasks'])
-async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: Session = Depends(get_db)):
-    task = db.query(Task).filter(Task.id == task_id).first() 
+async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+    task = db.query(Task)\
+    .filter(Task.user_id == current_user.id)\
+    .filter(Task.id == task_id).first() 
     if not task:
         raise HTTPException(status_code = 404, detail = 'task not found')
     
@@ -33,8 +39,11 @@ async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: 
     return task
 
 @router.post('/tasks/{task_id}/edit',response_model=TaskResponse,tags=['tasks'])
-async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depends(get_db)):
-    task = db.query(Task).filter(Task.id == task_id).first()
+async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+    task = db.query(Task)\
+        .filter(Task.user_id == current_user.id)\
+        .filter(Task.id == task_id).first()
+
     if not task:
         raise HTTPException(status_code = 404, detail = 'task not found')
     
@@ -46,8 +55,11 @@ async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depen
     return task
 
 @router.delete('/tasks/{task_id}/delete',tags=['tasks'])
-async def delete_task(task_id : int, db: Session = Depends(get_db)):
-    task = db.query(Task).filter(Task.id == task_id).first()
+async def delete_task(task_id : int, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+    task = db.query(Task)\
+    .filter(Task.user_id == current_user.id)\
+    .filter(Task.id == task_id).first()
+
     if not task:
         raise HTTPException(status_code=404,detail='task not found')
     db.delete(task)
@@ -56,6 +68,8 @@ async def delete_task(task_id : int, db: Session = Depends(get_db)):
     return {'message' : 'Task successfully deleted'}
 
 @router.get('/tasks/archive',response_model=list[TaskResponse],tags=['tasks'])
-async def archived_tasks(db:Session = Depends(get_db)):
-    tasks = db.query(Task).filter(Task.status == TaskStatus.COMPLETED).all()
+async def archived_tasks(db:Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+    tasks = db.query(Task)\
+    .filter(Task.user_id== current_user.id)\
+    .filter(Task.status == TaskStatus.COMPLETED).all()
     return tasks

@@ -26,3 +26,13 @@ class TaskUpdateStatus(BaseModel):
 class TaskUpdate(BaseModel):
     title : str | None = None
     description : str | None = None 
+
+
+##User Schemas 
+class UserCreate(BaseModel):
+    username : str 
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
