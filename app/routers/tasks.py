@@ -19,7 +19,7 @@ async def tasks(db: Session = Depends(get_db),current_user: User = Depends(get_c
 
 @router.post('/tasks',response_model = TaskResponse,tags=['tasks'])
 async def create_task(task: TaskCreate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
-   new_task = Task(title = task.title, description = task.description,user_id = current_user.id)
+   new_task = Task(title = task.title, description = task.description, due_date = task.due_date,user_id = current_user.id)
    db.add(new_task)
    db.commit()
    db.refresh(new_task)
@@ -30,10 +30,16 @@ async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: 
     task = db.query(Task)\
     .filter(Task.user_id == current_user.id)\
     .filter(Task.id == task_id).first() 
+
     if not task:
         raise HTTPException(status_code = 404, detail = 'task not found')
     
     task.status = task_update.status
+
+    #if the task is marked completed, set due_date to None
+    if task_update.status == TaskStatus.COMPLETED:
+        task.due_date = None
+
     db.commit()
     db.refresh(task)
     return task

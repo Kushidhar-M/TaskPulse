@@ -1,20 +1,28 @@
 from pydantic import BaseModel,ConfigDict
 from enum import Enum
-from datetime import datetime 
+from datetime import datetime
 
 class TaskStatus(str,Enum):
     PENDING = 'pending'
     IN_PROGRESS = 'in_progress'
     COMPLETED = 'completed'
 
+# class Urgency(str,Enum):
+#     OVERDUE = 'Overdue'
+#     CRITICAL = 'Critical'
+#     SOON = 'Soon'
+#     UPCOMING = 'Upcoming'
+
 class TaskCreate(BaseModel):
     title : str 
     description : str | None = None
+    due_date : str| None = None 
 
 class TaskResponse(BaseModel):
     id : int 
     title : str 
     description : str | None = None 
+    due_date : datetime | None = None
     status : TaskStatus
     created_at : datetime 
 
@@ -26,6 +34,7 @@ class TaskUpdateStatus(BaseModel):
 class TaskUpdate(BaseModel):
     title : str | None = None
     description : str | None = None 
+    due_date : str | None = None
 
 
 ##User Schemas 

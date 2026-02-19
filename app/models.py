@@ -13,6 +13,7 @@ class Task(Base):
     status = Column(Enum(TaskStatus), default = TaskStatus.PENDING)
     created_at = Column(DateTime, default = datetime.now(timezone.utc))
     user_id = Column(Integer,ForeignKey('users.id'),nullable = False)
+    due_date = Column(DateTime, nullable = True)
 
     owner = relationship('User', back_populates = 'tasks')
 
