@@ -6,10 +6,10 @@ from app.database import get_db
 from app.models import Task,User
 from app.core.dependencies import get_current_user
 
-router = APIRouter()
+router = APIRouter(prefix='/user',tags=['tasks'])
 
-@router.get('/',include_in_schema=False)
-@router.get('/home',response_model = list[TaskResponse],tags=['tasks'])
+@router.get('/',response_model = list[TaskResponse],include_in_schema=False)
+@router.get('/home',response_model = list[TaskResponse])
 async def tasks(db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     tasks = db.query(Task)\
     .filter(Task.user_id == current_user.id)\
@@ -17,7 +17,7 @@ async def tasks(db: Session = Depends(get_db),current_user: User = Depends(get_c
     .all()
     return tasks
 
-@router.post('/tasks',response_model = TaskResponse,tags=['tasks'])
+@router.post('/tasks',response_model = TaskResponse)
 async def create_task(task: TaskCreate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
    new_task = Task(title = task.title, description = task.description, due_date = task.due_date,user_id = current_user.id)
    db.add(new_task)
@@ -25,7 +25,7 @@ async def create_task(task: TaskCreate, db: Session = Depends(get_db),current_us
    db.refresh(new_task)
    return new_task
 
-@router.post('/tasks/{task_id}/update',response_model=TaskResponse,tags=['tasks'])
+@router.post('/tasks/{task_id}/update',response_model=TaskResponse)
 async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     task = db.query(Task)\
     .filter(Task.user_id == current_user.id)\
@@ -44,7 +44,7 @@ async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: 
     db.refresh(task)
     return task
 
-@router.post('/tasks/{task_id}/edit',response_model=TaskResponse,tags=['tasks'])
+@router.post('/tasks/{task_id}/edit',response_model=TaskResponse)
 async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     task = db.query(Task)\
         .filter(Task.user_id == current_user.id)\
@@ -60,7 +60,7 @@ async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depen
     db.refresh(task)
     return task
 
-@router.delete('/tasks/{task_id}/delete',tags=['tasks'])
+@router.delete('/tasks/{task_id}/delete')
 async def delete_task(task_id : int, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     task = db.query(Task)\
     .filter(Task.user_id == current_user.id)\
@@ -73,7 +73,7 @@ async def delete_task(task_id : int, db: Session = Depends(get_db),current_user:
     
     return {'message' : 'Task successfully deleted'}
 
-@router.get('/tasks/archive',response_model=list[TaskResponse],tags=['tasks'])
+@router.get('/tasks/archive',response_model=list[TaskResponse])
 async def archived_tasks(db:Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     tasks = db.query(Task)\
     .filter(Task.user_id== current_user.id)\
