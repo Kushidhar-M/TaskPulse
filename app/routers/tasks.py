@@ -1,4 +1,5 @@
 from fastapi import APIRouter,Depends,HTTPException
+from sqlalchemy import asc
 from sqlalchemy.orm import Session
 
 from app.schemas import TaskCreate,TaskResponse,TaskUpdateStatus,TaskUpdate,TaskStatus
@@ -6,7 +7,7 @@ from app.database import get_db
 from app.models import Task,User
 from app.core.dependencies import get_current_user
 
-router = APIRouter(prefix='/user',tags=['tasks'])
+router = APIRouter(tags=['tasks'])
 
 @router.get('/',response_model = list[TaskResponse],include_in_schema=False)
 @router.get('/home',response_model = list[TaskResponse])
@@ -14,6 +15,7 @@ async def tasks(db: Session = Depends(get_db),current_user: User = Depends(get_c
     tasks = db.query(Task)\
     .filter(Task.user_id == current_user.id)\
     .filter(Task.status != TaskStatus.COMPLETED)\
+    .order_by(asc(Task.due_date))\
     .all()
     return tasks
 
@@ -25,7 +27,7 @@ async def create_task(task: TaskCreate, db: Session = Depends(get_db),current_us
    db.refresh(new_task)
    return new_task
 
-@router.post('/tasks/{task_id}/update',response_model=TaskResponse)
+@router.patch('/tasks/{task_id}/status',response_model=TaskResponse)
 async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     task = db.query(Task)\
     .filter(Task.user_id == current_user.id)\
@@ -44,7 +46,7 @@ async def update_task_status(task_id : int, task_update : TaskUpdateStatus, db: 
     db.refresh(task)
     return task
 
-@router.post('/tasks/{task_id}/edit',response_model=TaskResponse)
+@router.patch('/tasks/{task_id}',response_model=TaskResponse)
 async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     task = db.query(Task)\
         .filter(Task.user_id == current_user.id)\
@@ -60,7 +62,7 @@ async def edit_task(task_id : int, task_update : TaskUpdate, db: Session = Depen
     db.refresh(task)
     return task
 
-@router.delete('/tasks/{task_id}/delete')
+@router.delete('/tasks/{task_id}')
 async def delete_task(task_id : int, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     task = db.query(Task)\
     .filter(Task.user_id == current_user.id)\

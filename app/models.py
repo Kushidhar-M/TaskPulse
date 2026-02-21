@@ -1,7 +1,6 @@
 from sqlalchemy import Column, ForeignKey,Integer, String, DateTime, Enum
 from sqlalchemy.orm import relationship
 from app.database import Base  
-from datetime import datetime,timezone
 from app.schemas import TaskStatus
 
 class Task(Base):
@@ -9,9 +8,8 @@ class Task(Base):
 
     id = Column(Integer, primary_key = True, index = True)
     title = Column(String, nullable = False,index = True)
-    description = Column(String)
+    description = Column(String, nullable = True)
     status = Column(Enum(TaskStatus), default = TaskStatus.PENDING)
-    created_at = Column(DateTime, default = datetime.now(timezone.utc))
     user_id = Column(Integer,ForeignKey('users.id'),nullable = False)
     due_date = Column(DateTime, nullable = True)
 

@@ -4,19 +4,12 @@ from datetime import datetime
 
 class TaskStatus(str,Enum):
     PENDING = 'pending'
-    IN_PROGRESS = 'in_progress'
     COMPLETED = 'completed'
-
-# class Urgency(str,Enum):
-#     OVERDUE = 'Overdue'
-#     CRITICAL = 'Critical'
-#     SOON = 'Soon'
-#     UPCOMING = 'Upcoming'
 
 class TaskCreate(BaseModel):
     title : str 
     description : str | None = None
-    due_date : str| None = None 
+    due_date : datetime | None = None 
 
 class TaskResponse(BaseModel):
     id : int 
@@ -24,7 +17,6 @@ class TaskResponse(BaseModel):
     description : str | None = None 
     due_date : datetime | None = None
     status : TaskStatus
-    created_at : datetime 
 
     model_config = ConfigDict(from_attributes = True) 
 
@@ -34,7 +26,7 @@ class TaskUpdateStatus(BaseModel):
 class TaskUpdate(BaseModel):
     title : str | None = None
     description : str | None = None 
-    due_date : str | None = None
+    due_date : datetime | None = None
 
 
 ##User Schemas 
