@@ -170,7 +170,7 @@ if res.status_code == 200:
                 st.markdown(f":{color}[**{label}**]")
                 c_check, c_body, c_menu = st.columns([0.4, 4, 0.6])
                 with c_check:
-                    if st.checkbox("", key=f"chk_{task['id']}", label_visibility="collapsed"):
+                    if st.checkbox("Mark", key=f"chk_{task['id']}", label_visibility="collapsed"):
                         update_task_status(st.session_state.token, task['id'], "completed")
                         st.rerun()
                 with c_body:

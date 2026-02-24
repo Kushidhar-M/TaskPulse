@@ -1,0 +1,13 @@
+**/__pycache__/
+**/*.pyc
+
+.venv/
+*.log
+*.bak
+*.tmp
+*.swp
+
+.vscode
+.env
+.git
+README.md
