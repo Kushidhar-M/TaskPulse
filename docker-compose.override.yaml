@@ -1,0 +1,15 @@
+services:
+
+  backend:
+    volumes:
+      - ./backend/app:/app/app
+
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+
+    
+  frontend:
+    volumes:
+      - ./frontend/app:/app/app
+    
+    command: streamlit run app/main.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true
