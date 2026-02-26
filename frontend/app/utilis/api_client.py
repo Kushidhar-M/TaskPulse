@@ -28,3 +28,7 @@ def create_task(token, title, description, due_date):
     headers = {"Authorization": f"Bearer {token}"}
     payload = {"title": title, "description": description, "due_date": due_date}
     return requests.post(f"{BASE_URL}/tasks", json=payload, headers=headers)
+
+def delete_task(token, task_id):
+    headers = {"Authorization": f"Bearer {token}"}
+    return requests.delete(f"{BASE_URL}/tasks/{task_id}", headers=headers)
