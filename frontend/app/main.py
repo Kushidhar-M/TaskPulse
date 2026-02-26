@@ -1,8 +1,8 @@
 import streamlit as st 
 
-from api_client import register_user,login_user
-from pages.home import home
-from pages.completed import completed
+from utilis.api_client import register_user,login_user
+from service.home import home
+from service.completed import completed
 
 #----INIT----
 if 'token' not in st.session_state:
