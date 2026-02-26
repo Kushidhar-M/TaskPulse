@@ -42,7 +42,7 @@ def render_task(task :dict,token, active: bool= True):
         
         with right:
             selected = st.selectbox(
-                "",
+                "options",
                 ["⋮","Delete"],
                 key=action_key,
                 label_visibility="collapsed"
