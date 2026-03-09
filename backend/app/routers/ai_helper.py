@@ -1,9 +1,10 @@
 from fastapi import APIRouter
 from app.services.ai_service import rephrase
+from app.schemas import RephraseRequest
 
 router = APIRouter(tags=['AI'])
 
 @router.post('/tasks/rephrase')
-async def rephrase_task(description):
-    rephrased = rephrase(description)
-    return rephrased
+def rephrase_task(request: RephraseRequest):
+    rephrased = rephrase(request.description)
+    return {'rephrased_text': rephrased}
